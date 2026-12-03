@@ -30,7 +30,7 @@
         "symfony/framework-bundle": "^6.0|^7.0",
         "symfony/string": "^6.0|^7.0",
         "webmozart/assert" : "^1.11",
-        "phpoffice/phpspreadsheet": "^2.1"
+        "phpoffice/phpspreadsheet": "^5.12"
     },
     "require-dev": {
         "fastbolt/test-helpers": "^0.1.1",
