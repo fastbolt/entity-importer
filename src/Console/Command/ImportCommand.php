@@ -63,9 +63,10 @@ class ImportCommand extends Command
         $type  = $input->getArgument('type');
         $limit = $input->getOption('limit');
 
+        $errors = [];
+        $bar    = new ProgressBar($output);
+        $bar->setRedrawFrequency(100);
         try {
-            $bar = new ProgressBar($output);
-            $bar->setRedrawFrequency(100);
             $result = $this->entityImporterManager->import(
                 $type,
                 static function () use ($bar) {
@@ -73,13 +74,11 @@ class ImportCommand extends Command
 
                     return true;
                 },
-                static function (Throwable $error) {
-                    return true;
+                static function (Throwable $error) use (&$errors): void {
+                    $errors[] = $error;
                 },
                 $limit
             );
-            $bar->finish();
-            $this->resultRenderer->render($io, $result);
         } catch (ImporterDefinitionNotFoundException $exception) {
             $io->newLine(2);
             if ($exception->getName() !== '') {
@@ -89,7 +88,17 @@ class ImportCommand extends Command
             $this->helpRenderer->render($io);
 
             return Command::FAILURE;
+        } catch (Throwable $exception) {
+            if ($errors) {
+                $io->newLine(2);
+                $this->resultRenderer->renderErrors($io, $errors);
+            }
+
+            throw $exception;
         }
+
+        $bar->finish();
+        $this->resultRenderer->render($io, $result);
 
         return Command::SUCCESS;
     }
