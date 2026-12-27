@@ -7,6 +7,8 @@ on:
             - "phpcs.xml.dist"
             - ".github/workflows/phpcs.yaml"
     push:
+        branches: [main]
+        tags: ["**"]
         paths:
             - "**.php"
             - "phpcs.xml.dist"
