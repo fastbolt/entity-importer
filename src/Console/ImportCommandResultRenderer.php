@@ -8,9 +8,9 @@
 
 namespace Fastbolt\EntityImporter\Console;
 
-use Fastbolt\EntityImporter\Types\ImportError;
 use Fastbolt\EntityImporter\Types\ImportResult;
 use Symfony\Component\Console\Style\StyleInterface;
+use Throwable;
 
 class ImportCommandResultRenderer
 {
@@ -40,7 +40,6 @@ class ImportCommandResultRenderer
             return;
         }
 
-        $count = 0;
         $io->error(
             sprintf(
                 '%s entries were imported successfully, %s errors occured%s.',
@@ -51,11 +50,21 @@ class ImportCommandResultRenderer
                     : ''
             )
         );
+        $this->renderErrors($io, $errors);
+    }
+
+    /**
+     * @param StyleInterface $io
+     * @param Throwable[]    $errors
+     */
+    public function renderErrors(StyleInterface $io, array $errors): void
+    {
+        $count = 0;
         $io->table(
             ['Line', 'Error Message'],
             array_filter(
                 array_map(
-                    static function (ImportError $error) use (&$count): ?array {
+                    static function (Throwable $error) use (&$count): ?array {
                         if ($count >= self::MAX_SHOW_ERRORS) {
                             return null;
                         }
